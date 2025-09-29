@@ -1,0 +1,17 @@
+[package]
+name = "md5r"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+winapi = { version = "0.3", features = ["winuser", "wincon", "winbase"] }
+
+[build-dependencies]
+embed-resource = "1.7"
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
