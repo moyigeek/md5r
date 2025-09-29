@@ -1,7 +1,7 @@
 #define MyAppName "MD5 Calculator"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "md5r"
-#define MyAppURL "https://github.com/md5r"
+#define MyAppURL "https://github.com/moyigeek/md5r"
 #define MyAppExeName "md5r.exe"
 
 [Setup]
@@ -25,7 +25,7 @@ WizardStyle=modern
 ; 添加安装程序图标
 SetupIconFile=setup.ico
 ; 添加卸载程序图标
-UninstallDisplayIcon={app}\{#MyAppExeName}
+UninstallDisplayIcon=setup.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -51,7 +51,7 @@ fn main() {
     match calculate_file_md5(file_path) {
         Ok(md5) => {
             // 显示结果窗口
-            show_message_box("文件MD5值", &format!("文件: {}\n\nMD5: {}\n\n提示: 请手动复制以上MD5值", file_path, md5));
+            show_message_box("文件MD5值", &format!("文件: {}\n\nMD5: {}\n\n", file_path, md5));
         }
         Err(e) => {
             show_message_box("错误", &format!("计算文件MD5时出错:\n{}", e));
