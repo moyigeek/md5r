@@ -51,7 +51,7 @@ fn main() {
     match calculate_file_md5(file_path) {
         Ok(md5) => {
             // 显示结果窗口
-            show_message_box("文件MD5值", &format!("文件: {}\n\nMD5: {}\n\n", file_path, md5));
+            show_md5_window(file_path, &md5);
         }
         Err(e) => {
             show_message_box("错误", &format!("计算文件MD5时出错:\n{}", e));
@@ -86,3 +86,178 @@ fn show_message_box(title: &str, message: &str) {
     }
 }
 
+#[cfg(target_os = "windows")]
+fn show_md5_window(file_path: &str, md5: &str) {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr;
+    use std::mem;
+    use winapi::um::winuser::*;
+    use winapi::shared::windef::*;
+    use winapi::shared::minwindef::*;
+    use winapi::um::libloaderapi::GetModuleHandleW;
+    
+    macro_rules! TEXT {
+        ($text:expr) => {
+            OsStr::new($text).encode_wide().chain(Some(0)).collect::<Vec<u16>>().as_ptr()
+        };
+    }
+
+    unsafe extern "system" fn wndproc(
+        hwnd: HWND,
+        msg: UINT,
+        wparam: WPARAM,
+        lparam: LPARAM,
+    ) -> LRESULT {
+        match msg {
+            WM_COMMAND => {
+                let command = LOWORD(wparam as u32) as i32;
+                match command {
+                    1 => {
+                        // 关闭按钮
+                        unsafe { DestroyWindow(hwnd); }
+                    }
+                    _ => {}
+                }
+            }
+            WM_DESTROY => {
+                unsafe { PostQuitMessage(0); }
+                return 0;
+            }
+            _ => {}
+        }
+        unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+    }
+
+    unsafe {
+        let class_name = OsStr::new("MD5ResultWindow")
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
+            
+        let window_title = OsStr::new("MD5计算器")
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
+
+        let wc = WNDCLASSW {
+            style: CS_HREDRAW | CS_VREDRAW,
+            lpfnWndProc: Some(wndproc),
+            cbClsExtra: 0,
+            cbWndExtra: 0,
+            hInstance: GetModuleHandleW(ptr::null()),
+            hIcon: LoadIconW(ptr::null_mut(), IDI_APPLICATION),
+            hCursor: LoadCursorW(ptr::null_mut(), IDC_ARROW),
+            hbrBackground: COLOR_WINDOW as HBRUSH,
+            lpszMenuName: ptr::null(),
+            lpszClassName: class_name.as_ptr(),
+        };
+
+        RegisterClassW(&wc);
+
+        let hwnd = CreateWindowExW(
+            0,
+            class_name.as_ptr(),
+            window_title.as_ptr(),
+            WS_OVERLAPPEDWINDOW,
+            CW_USEDEFAULT, CW_USEDEFAULT, 400, 200,
+            ptr::null_mut(),
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        if hwnd.is_null() {
+            return;
+        }
+
+        // 创建标签显示文件路径
+        CreateWindowExW(
+            0,
+            TEXT!("STATIC"),
+            TEXT!("文件路径:"),
+            WS_CHILD | WS_VISIBLE,
+            10, 10, 300, 20,
+            hwnd,
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        // 创建文本框显示文件路径
+        let file_path_wide = OsStr::new(file_path)
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
+            
+        CreateWindowExW(
+            WS_EX_CLIENTEDGE,
+            TEXT!("EDIT"),
+            file_path_wide.as_ptr(),
+            WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL | ES_READONLY,
+            10, 30, 360, 20,
+            hwnd,
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        // 创建标签显示MD5值
+        CreateWindowExW(
+            0,
+            TEXT!("STATIC"),
+            TEXT!("MD5值:"),
+            WS_CHILD | WS_VISIBLE,
+            10, 60, 300, 20,
+            hwnd,
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        // 创建文本框显示MD5值
+        let md5_wide = OsStr::new(md5)
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<u16>>();
+            
+        CreateWindowExW(
+            WS_EX_CLIENTEDGE,
+            TEXT!("EDIT"),
+            md5_wide.as_ptr(),
+            WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL | ES_READONLY,
+            10, 80, 360, 20,
+            hwnd,
+            ptr::null_mut(),
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        // 创建关闭按钮
+        CreateWindowExW(
+            0,
+            TEXT!("BUTTON"),
+            TEXT!("关闭"),
+            WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON,
+            140, 120, 120, 30,
+            hwnd,
+            1 as HMENU,
+            GetModuleHandleW(ptr::null()),
+            ptr::null_mut(),
+        );
+
+        ShowWindow(hwnd, SW_SHOW);
+        UpdateWindow(hwnd);
+
+        let mut msg: MSG = mem::zeroed();
+        while GetMessageW(&mut msg, ptr::null_mut(), 0, 0) > 0 {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn show_message_box(title: &str, message: &str) {
+    println!("{}: {}", title, message);
+}

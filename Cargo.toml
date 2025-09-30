@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-winapi = { version = "0.3", features = ["winuser", "wincon", "winbase"] }
+winapi = { version = "0.3", features = ["winuser", "wincon", "commctrl", "libloaderapi"] }
 
 [build-dependencies]
 embed-resource = "1.7"
