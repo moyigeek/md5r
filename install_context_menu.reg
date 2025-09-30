@@ -2,6 +2,7 @@ Windows Registry Editor Version 5.00
 
 [HKEY_CLASSES_ROOT\*\shell\Calculate MD5]
 @="计算MD5值"
+"Icon"="C:\\Program Files\\md5r\\md5r.exe,0"
 
 [HKEY_CLASSES_ROOT\*\shell\Calculate MD5\command]
 @="\"C:\\Program Files\\md5r\\md5r.exe\" \"%1\""

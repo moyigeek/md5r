@@ -1,7 +1,7 @@
 #define MyAppName "MD5 Calculator"
 #define MyAppVersion "0.1.0"
 #define MyAppPublisher "md5r"
-#define MyAppURL "https://github.com/moyigeek/md5r"
+#define MyAppURL "https://github.com/md5r"
 #define MyAppExeName "md5r.exe"
 
 [Setup]
@@ -25,7 +25,7 @@ WizardStyle=modern
 ; 添加安装程序图标
 SetupIconFile=setup.ico
 ; 添加卸载程序图标
-UninstallDisplayIcon=setup.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -45,6 +45,7 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Registry]
 Root: HKCR; Subkey: "*\shell\Calculate MD5"; Flags: uninsdeletekey; Tasks: contextmenu
+Root: HKCR; Subkey: "*\shell\Calculate MD5"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName},0"; Flags: uninsdeletevalue; Tasks: contextmenu
 Root: HKCR; Subkey: "*\shell\Calculate MD5\command"; ValueType: string; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletevalue; Tasks: contextmenu
 
 [Run]
